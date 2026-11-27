@@ -1,0 +1,2010 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Toolify - Smart Utility Dashboard</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{font-family:Inter,sans-serif;margin:0;background:#f4f6fb;color:#1e293b;transition:.3s}
+body.dark{background:#101827;color:#e5e7eb}
+.sidebar{width:260px;height:100vh;min-height:100vh;background:#111827;color:white;position:fixed;left:0;top:0;padding:25px 17px;z-index:20;transition:.3s;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:thin;scrollbar-color:#4f46e5 #1f2937}
+.sidebar::-webkit-scrollbar{width:7px}
+.sidebar::-webkit-scrollbar-track{background:#1f2937}
+.sidebar::-webkit-scrollbar-thumb{background:#4f46e5;border-radius:10px}
+.sidebar::-webkit-scrollbar-thumb:hover{background:#6366f1}
+.brand{font-size:25px;font-weight:800;padding:10px 12px 30px}
+.brand span{color:#818cf8}
+.nav-label{font-size:11px;color:#94a3b8;letter-spacing:1.5px;padding:15px 12px 10px}
+.nav-item{display:flex;align-items:center;gap:13px;width:100%;border:none;background:transparent;color:#cbd5e1;padding:13px 14px;border-radius:10px;margin-bottom:6px;cursor:pointer;text-align:left;font-size:13px;transition:.2s}
+.nav-item:hover,.nav-item.active{background:#312e81;color:white}
+.nav-item i{width:19px}
+.main{margin-left:260px;padding:30px 40px;min-height:100vh}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:35px}
+.page-title{font-size:25px;font-weight:800}
+.page-subtitle{color:#94a3b8;font-size:13px;margin-top:5px}
+.top-actions{display:flex;gap:10px}
+.icon-btn{background:white;border:1px solid #e2e8f0;padding:11px 14px;border-radius:10px;cursor:pointer;color:#475569}
+.dark .icon-btn{background:#1e293b;border-color:#334155;color:white}
+.welcome{background:linear-gradient(120deg,#4338ca,#7c3aed);color:white;padding:28px;border-radius:18px;margin-bottom:28px;box-shadow:0 10px 30px #4338ca20}
+.welcome h2{font-size:23px;font-weight:800;margin-bottom:8px}
+.welcome p{color:#e0e7ff;font-size:13px}
+.tool-panel{display:none}
+.tool-panel.active{display:block}
+.card{background:white;border:1px solid #e8edf5;border-radius:16px;padding:26px;margin-bottom:20px;box-shadow:0 4px 15px #0f172a05}
+.dark .card{background:#1e293b;border-color:#334155}
+.card h3{font-size:18px;font-weight:700;margin-bottom:8px}
+.card p{color:#94a3b8;font-size:13px}
+.field-label{display:block;font-size:13px;font-weight:600;margin:18px 0 8px}
+.field{width:100%;padding:13px 14px;border:1px solid #dbe2ea;border-radius:9px;background:white;outline:none;color:#1e293b;font-size:14px}
+.field:focus{border-color:#6366f1;box-shadow:0 0 0 3px #6366f120}
+.dark .field{background:#111827;border-color:#475569;color:white}
+.primary-btn{background:#4f46e5;color:white;padding:13px 19px;border:none;border-radius:9px;cursor:pointer;font-size:13px;font-weight:700;margin-top:18px;transition:.2s}
+.primary-btn:hover{background:#3730a3;transform:translateY(-1px)}
+.secondary-btn{background:#eef2ff;color:#4338ca;padding:11px 15px;border:none;border-radius:9px;cursor:pointer;font-weight:600;font-size:12px;margin-top:10px}
+.dark .secondary-btn{background:#312e81;color:#c7d2fe}
+.result{margin-top:20px;padding:16px;background:#f1f5f9;border-radius:10px;overflow-wrap:anywhere}
+.dark .result{background:#111827}
+.result strong{color:#4f46e5}
+.result-row{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #e2e8f0;font-size:13px}
+.dark .result-row{border-color:#334155}
+.result-row:last-child{border:none}
+.checks{display:flex;gap:18px;flex-wrap:wrap;margin-top:15px}
+.checks label{font-size:13px;display:flex;gap:6px;align-items:center}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+#qrcode{margin-top:20px;display:flex;justify-content:center;padding:15px}
+#qrcode img,#qrcode canvas{max-width:100%;height:auto!important}
+.loading{color:#6366f1;font-size:13px;margin-top:12px}
+.error{color:#ef4444;font-size:13px;margin-top:12px}
+.success{color:#16a34a;font-size:13px;margin-top:12px}
+.toast{position:fixed;bottom:25px;right:25px;background:#111827;color:white;padding:14px 20px;border-radius:10px;opacity:0;pointer-events:none;transform:translateY(15px);transition:.3s;z-index:99;font-size:13px}
+.toast.show{opacity:1;transform:translateY(0)}
+.menu-toggle{display:none;border:none;background:#4f46e5;color:white;padding:10px 13px;border-radius:8px}
+.footer{text-align:center;color:#94a3b8;font-size:12px;padding:30px 0 10px}
+.tab-buttons{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+.tab-btn{padding:11px 16px;border:1px solid #e2e8f0;background:#f8fafc;color:#475569;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600}
+.tab-btn.active{background:#4f46e5;color:white;border-color:#4f46e5}
+.dark .tab-btn{background:#111827;border-color:#475569;color:#cbd5e1}
+.dark .tab-btn.active{background:#4f46e5;color:white}
+.base64-tab{display:none}
+.base64-tab.active{display:block}
+.table-wrap{overflow-x:auto;margin-top:15px}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:500px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid #e2e8f0;vertical-align:top;overflow-wrap:anywhere}
+th{background:#eef2ff;color:#3730a3;font-weight:700}
+.dark th{background:#312e81;color:#e0e7ff}
+.dark td{border-color:#334155}
+.status-pill{display:inline-block;padding:5px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.status-online{background:#dcfce7;color:#166534}
+.status-down{background:#fee2e2;color:#991b1b}
+.status-neutral{background:#e0e7ff;color:#3730a3}
+.dark .status-online{background:#14532d;color:#bbf7d0}
+.dark .status-down{background:#7f1d1d;color:#fecaca}
+.dark .status-neutral{background:#312e81;color:#c7d2fe}
+.small-note{font-size:12px;color:#94a3b8;line-height:1.6;margin-top:12px}
+.file-preview{max-width:100%;max-height:180px;object-fit:contain;margin-top:15px;border-radius:8px}
+@media(max-width:850px){
+.sidebar{transform:translateX(-100%)}
+.sidebar.open{transform:translateX(0)}
+.main{margin-left:0;padding:22px}
+.menu-toggle{display:inline-block}
+}
+@media(max-width:600px){
+.main{padding:16px}
+.topbar{align-items:flex-start}
+.page-title{font-size:19px}
+.grid-2{grid-template-columns:1fr}
+.welcome{padding:22px}
+.card{padding:19px}
+}
+
+/* NEW TOOL STYLES */
+.range-row{display:flex;align-items:center;gap:12px;margin-top:10px}
+.range-row input[type=range]{flex:1;accent-color:#4f46e5}
+.range-value{min-width:48px;text-align:right;font-size:12px;font-weight:700}
+.tool-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.tool-actions .primary-btn,.tool-actions .secondary-btn{margin-top:0}
+.mode-switch{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.mode-switch button{padding:10px 15px;border:1px solid #e2e8f0;border-radius:9px;background:#f8fafc;color:#475569;font-weight:600;cursor:pointer}
+.mode-switch button.active{background:#4f46e5;color:white;border-color:#4f46e5}
+.dark .mode-switch button{background:#111827;border-color:#475569;color:#cbd5e1}
+.dark .mode-switch button.active{background:#4f46e5;color:white}
+.converter-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:end}
+.converter-arrow{font-size:20px;color:#6366f1;text-align:center;padding-bottom:12px}
+.timer-display{font-size:clamp(42px,8vw,68px);font-weight:800;letter-spacing:2px;text-align:center;padding:20px 8px;color:#4f46e5;font-variant-numeric:tabular-nums}
+.timer-modes{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.timer-modes button{padding:9px 13px;border:1px solid #e2e8f0;border-radius:9px;background:#f8fafc;color:#475569;font-size:12px;font-weight:700;cursor:pointer}
+.timer-modes button.active{background:#4f46e5;color:white;border-color:#4f46e5}
+.dark .timer-modes button{background:#111827;border-color:#475569;color:#cbd5e1}
+.dark .timer-modes button.active{background:#4f46e5;color:white}
+.task-entry{display:flex;gap:9px}
+.task-entry .field{flex:1;min-width:0}
+.task-list{list-style:none;padding:0;margin:14px 0 0}
+.task-item{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #e2e8f0;font-size:13px}
+.dark .task-item{border-color:#334155}
+.task-item span{flex:1;overflow-wrap:anywhere}
+.task-item.done span{text-decoration:line-through;color:#94a3b8}
+.task-delete{border:0;background:transparent;color:#ef4444;cursor:pointer;padding:7px}
+.stats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.stat-box{background:#f1f5f9;border-radius:11px;padding:15px;text-align:center}
+.dark .stat-box{background:#111827}
+.stat-number{font-size:23px;font-weight:800;color:#4f46e5}
+.stat-label{font-size:11px;color:#94a3b8;margin-top:4px}
+.date-result-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
+.date-result-grid .stat-box{padding:12px 8px}
+@media(max-width:600px){
+ .converter-grid{grid-template-columns:1fr}
+ .converter-arrow{padding:0;transform:rotate(90deg)}
+ .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .date-result-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .task-entry{flex-direction:column}
+}
+
+
+/* MULTI-LANGUAGE TRANSLATOR */
+.translator-language-row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:end}
+.translator-swap{width:44px;height:44px;border:1px solid #e2e8f0;border-radius:10px;background:#eef2ff;color:#4338ca;font-size:22px;cursor:pointer;transition:.2s}
+.translator-swap:hover{background:#4f46e5;color:#fff}
+.dark .translator-swap{background:#312e81;border-color:#475569;color:#e0e7ff}
+.translator-text-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:8px}
+.translator-output{min-height:190px;white-space:pre-wrap;overflow-wrap:anywhere}
+.translator-status{font-size:12px;margin-top:10px;min-height:18px;color:#64748b}
+.dark .translator-status{color:#94a3b8}
+.translator-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.translator-actions .primary-btn,.translator-actions .secondary-btn{margin-top:0}
+@media(max-width:700px){.translator-language-row{grid-template-columns:1fr}.translator-swap{justify-self:center;transform:rotate(90deg)}.translator-text-grid{grid-template-columns:1fr}}
+
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+    <div class="brand">
+        <i class="fa-solid fa-bolt"></i>
+        Tool<span>ify.</span>
+    </div>
+
+    <div class="nav-label">MAIN MENU</div>
+
+    <button class="nav-item active" data-tool="password">
+        <i class="fa-solid fa-shield-halved"></i>Password & Hash
+    </button>
+
+    <button class="nav-item" data-tool="qr">
+        <i class="fa-solid fa-qrcode"></i>QR Code Generator
+    </button>
+
+    <button class="nav-item" data-tool="currency">
+        <i class="fa-solid fa-money-bill-transfer"></i>Currency Converter
+    </button>
+
+    <button class="nav-item" data-tool="dns">
+        <i class="fa-solid fa-server"></i>DNS & Domain Lookup
+    </button>
+
+    <button class="nav-item" data-tool="base64">
+        <i class="fa-solid fa-code"></i>Base64 Encoder/Decoder
+    </button>
+    </button>
+    <button class="nav-item" data-tool="weather">
+        <i class="fa-solid fa-cloud-sun"></i>Live City Weather
+    </button>
+    <button class="nav-item" data-tool="crypto">
+        <i class="fa-brands fa-bitcoin"></i>Crypto Market Tracker
+    </button>
+
+
+    <button class="nav-item" data-tool="speech">
+        <i class="fa-solid fa-microphone-lines"></i>Text & Speech Converter
+    </button>
+    <button class="nav-item" data-tool="units">
+        <i class="fa-solid fa-arrows-left-right"></i>Unit & Data Converter
+    </button>
+    <button class="nav-item" data-tool="pomodoro">
+        <i class="fa-solid fa-stopwatch"></i>Pomodoro & Tasks
+    </button>
+    <button class="nav-item" data-tool="analyzer">
+        <i class="fa-solid fa-file-lines"></i>Text Analyzer
+    </button>
+    <button class="nav-item" data-tool="age">
+        <i class="fa-solid fa-calendar-days"></i>Age & Date Calculator
+    </button>
+
+    <button class="nav-item" data-tool="translator">
+        <i class="fa-solid fa-language"></i>Language Translator
+    </button>
+
+    <div class="nav-label">INFORMATION</div>
+
+    <button class="nav-item" onclick="showAbout()">
+        <i class="fa-solid fa-circle-info"></i>About Toolify
+    </button>
+
+    <div style="padding:25px 10px;color:#64748b;font-size:11px;">
+        © 2026 Toolify Dashboard
+    </div>
+</aside>
+
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+    <header class="topbar">
+        <div style="display:flex;align-items:center;gap:13px;">
+            <button class="menu-toggle" onclick="toggleSidebar()">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <div>
+                <div class="page-title" id="currentTitle">Password & Hash Generator</div>
+                <div class="page-subtitle">Your smart all-in-one utility workspace</div>
+            </div>
+        </div>
+
+        <div class="top-actions">
+            <button class="icon-btn" onclick="toggleTheme()" title="Toggle theme">
+                <i class="fa-solid fa-moon" id="themeIcon"></i>
+            </button>
+        </div>
+    </header>
+
+    <section class="welcome">
+        <h2>Welcome to Toolify 👋</h2>
+        <p>Everything you need in one place. Generate passwords, create QR codes, convert currencies, check websites, explore DNS records, check weather and track crypto markets.</p>
+    </section>
+
+
+    <!-- 1. PASSWORD & HASH -->
+    <section class="tool-panel active" id="password">
+
+        <div class="card">
+            <h3><i class="fa-solid fa-shield-halved" style="color:#6366f1"></i> Strong Password Generator</h3>
+            <p>Create a secure random password with your preferred settings.</p>
+
+            <label class="field-label">Password Length</label>
+            <input type="number" class="field" id="passwordLength" min="4" max="128" value="16">
+
+            <div class="checks">
+                <label><input type="checkbox" id="uppercase" checked> Uppercase</label>
+                <label><input type="checkbox" id="numbers" checked> Numbers</label>
+                <label><input type="checkbox" id="symbols" checked> Symbols</label>
+            </div>
+
+            <button class="primary-btn" onclick="generatePassword()">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Generate Password
+            </button>
+
+            <div class="result">
+                <label class="field-label">Your Password</label>
+                <input type="text" class="field" id="passwordResult" readonly placeholder="Your password will appear here">
+                <button class="secondary-btn" onclick="copyText('passwordResult')">
+                    <i class="fa-regular fa-copy"></i> Copy Password
+                </button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3><i class="fa-solid fa-fingerprint" style="color:#6366f1"></i> SHA-256 Hash Generator</h3>
+            <p>Convert your text into a SHA-256 cryptographic hash.</p>
+
+            <label class="field-label">Enter Your Text</label>
+            <textarea class="field" id="hashInput" rows="4" placeholder="Type something here..."></textarea>
+
+            <button class="primary-btn" onclick="generateHash()">Generate SHA-256 Hash</button>
+
+            <div class="result">
+                <label class="field-label">SHA-256 Result</label>
+                <textarea class="field" id="hashResult" rows="3" readonly placeholder="Your hash will appear here"></textarea>
+                <button class="secondary-btn" onclick="copyText('hashResult')">
+                    <i class="fa-regular fa-copy"></i> Copy Hash
+                </button>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- 2. QR CODE -->
+    <section class="tool-panel" id="qr">
+        <div class="card">
+            <h3><i class="fa-solid fa-qrcode" style="color:#6366f1"></i> QR Code Generator</h3>
+            <p>Create QR codes for websites, messages and other text.</p>
+
+            <label class="field-label">Enter Text or Website URL</label>
+            <input type="text" class="field" id="qrInput" placeholder="https://example.com">
+
+            <div class="grid-2">
+                <div>
+                    <label class="field-label">QR Size</label>
+                    <select class="field" id="qrSize">
+                        <option value="128">128 × 128</option>
+                        <option value="180">180 × 180</option>
+                        <option value="256" selected>256 × 256</option>
+                        <option value="320">320 × 320</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="field-label">QR Color</label>
+                    <input type="color" class="field" id="qrColor" value="#111827" style="height:45px">
+                </div>
+            </div>
+
+            <button class="primary-btn" onclick="generateQR()">Generate QR Code</button>
+            <div id="qrcode"></div>
+
+            <button class="secondary-btn" id="downloadQR" onclick="downloadQR()" style="display:none">
+                <i class="fa-solid fa-download"></i> Download QR Code
+            </button>
+        </div>
+    </section>
+
+
+    <!-- 3. CURRENCY CONVERTER -->
+    <section class="tool-panel" id="currency">
+        <div class="card">
+            <h3><i class="fa-solid fa-money-bill-transfer" style="color:#6366f1"></i> Live Currency Converter</h3>
+            <p>Convert currencies using the latest available exchange rates.</p>
+
+            <label class="field-label">Amount</label>
+            <input type="number" class="field" id="currencyAmount" value="100" min="0">
+
+            <div class="grid-2">
+                <div>
+                    <label class="field-label">From</label>
+                    <select class="field" id="fromCurrency">
+                        <option value="USD">USD - US Dollar</option>
+                        <option value="PKR">PKR - Pakistani Rupee</option>
+                        <option value="EUR">EUR - Euro</option>
+                        <option value="GBP">GBP - British Pound</option>
+                        <option value="AED">AED - UAE Dirham</option>
+                        <option value="SAR">SAR - Saudi Riyal</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="field-label">To</label>
+                    <select class="field" id="toCurrency">
+                        <option value="PKR">PKR - Pakistani Rupee</option>
+                        <option value="USD">USD - US Dollar</option>
+                        <option value="EUR">EUR - Euro</option>
+                        <option value="GBP">GBP - British Pound</option>
+                        <option value="AED">AED - UAE Dirham</option>
+                        <option value="SAR">SAR - Saudi Riyal</option>
+                    </select>
+                </div>
+            </div>
+
+            <button class="primary-btn" onclick="convertCurrency()">Convert Currency</button>
+            <div id="currencyStatus"></div>
+
+            <div class="result" id="currencyResult">
+                <p>Your converted amount will appear here.</p>
+            </div>
+
+            <button class="secondary-btn" onclick="convertCurrency()">
+                <i class="fa-solid fa-rotate"></i> Refresh Rates
+            </button>
+        </div>
+    </section>
+
+
+    <!-- 6. DNS LOOKUP -->
+    <section class="tool-panel" id="dns">
+        <div class="card">
+            <h3><i class="fa-solid fa-server" style="color:#6366f1"></i> DNS & Domain Lookup</h3>
+            <p>Look up A, AAAA, MX, NS and TXT records using Google's public DNS-over-HTTPS service.</p>
+
+            <label class="field-label">Domain Name</label>
+            <input type="text" class="field" id="dnsDomain" placeholder="google.com">
+
+            <button class="primary-btn" onclick="lookupDNS()">
+                <i class="fa-solid fa-magnifying-glass"></i> Find DNS Records
+            </button>
+
+            <div id="dnsStatus"></div>
+            <div class="result" id="dnsResult">
+                <p>DNS records will appear here.</p>
+            </div>
+
+            <p class="small-note">
+                DNS results depend on the public resolver's response and may vary due to caching, DNS configuration and domain settings.
+            </p>
+        </div>
+    </section>
+
+
+    <!-- 7. BASE64 TOOL -->
+    <section class="tool-panel" id="base64">
+        <div class="card">
+            <h3><i class="fa-solid fa-code" style="color:#6366f1"></i> Base64 Encoder & Decoder</h3>
+            <p>Encode and decode text or convert images into Base64 Data URLs.</p>
+
+            <div class="tab-buttons">
+                <button class="tab-btn active" onclick="switchBase64Tab('text',this)">Text to Base64</button>
+                <button class="tab-btn" onclick="switchBase64Tab('image',this)">Image to Base64</button>
+            </div>
+
+            <!-- TEXT TAB -->
+            <div class="base64-tab active" id="base64-text">
+                <label class="field-label">Enter Your Text or Base64 String</label>
+                <textarea class="field" id="base64Input" rows="5" placeholder="Enter text to encode or Base64 to decode..."></textarea>
+
+                <div class="tab-buttons">
+                    <button class="primary-btn" onclick="encodeBase64()">Encode to Base64</button>
+                    <button class="secondary-btn" onclick="decodeBase64()">Decode from Base64</button>
+                </div>
+
+                <label class="field-label">Result</label>
+                <textarea class="field" id="base64Result" rows="5" readonly placeholder="Your result will appear here"></textarea>
+
+                <button class="secondary-btn" onclick="copyText('base64Result')">
+                    <i class="fa-regular fa-copy"></i> Copy Result
+                </button>
+            </div>
+
+            <!-- IMAGE TAB -->
+            <div class="base64-tab" id="base64-image">
+                <label class="field-label">Upload an Image</label>
+                <input type="file" class="field" id="imageFile" accept="image/*" onchange="convertImageBase64()">
+
+                <div id="imagePreviewArea"></div>
+
+                <label class="field-label">Image Base64 Data URL</label>
+                <textarea class="field" id="imageBase64Result" rows="7" readonly placeholder="Your image Base64 Data URL will appear here"></textarea>
+
+                <button class="secondary-btn" onclick="copyText('imageBase64Result')">
+                    <i class="fa-regular fa-copy"></i> Copy Image Base64
+                </button>
+
+                <p class="small-note">Large images create very long Base64 strings. Consider resizing images before converting them.</p>
+            </div>
+        </div>
+    </section
+    </section>
+
+    <!-- 10. LIVE CITY WEATHER -->
+    <section class="tool-panel" id="weather">
+        <div class="card">
+            <h3><i class="fa-solid fa-cloud-sun" style="color:#6366f1"></i> Live City Weather Checker</h3>
+            <p>Get current temperature, wind speed and day/night status using Open-Meteo.</p>
+            <label class="field-label">City Name</label>
+            <input type="text" class="field" id="weatherCity" placeholder="e.g. Faisalabad" autocomplete="off">
+            <button class="primary-btn" onclick="checkCityWeather()"><i class="fa-solid fa-cloud"></i> Check Weather</button>
+            <div id="weatherStatus" aria-live="polite"></div>
+            <div class="result" id="weatherResult"><p>Current weather will appear here.</p></div>
+        </div>
+    </section>
+
+    <!-- 11. CRYPTO MARKET TRACKER -->
+    <section class="tool-panel" id="crypto">
+        <div class="card">
+            <h3><i class="fa-brands fa-bitcoin" style="color:#6366f1"></i> Live Crypto Market Tracker</h3>
+            <p>Track Bitcoin, Ethereum, Solana and BNB prices in USD and PKR.</p>
+            <button class="primary-btn" onclick="loadCryptoPrices()"><i class="fa-solid fa-rotate"></i> Refresh Prices</button>
+            <div id="cryptoStatus" aria-live="polite"></div>
+            <div class="result" id="cryptoResult"><p>Live cryptocurrency prices will appear here.</p></div>
+            <p class="small-note">Prices and 24-hour changes are supplied by CoinGecko and may be delayed or subject to API rate limits. This is informational data, not investment advice.</p>
+        </div>
+    </section>
+
+
+    <!-- 12. TEXT AND SPEECH CONVERTER -->
+    <section class="tool-panel" id="speech">
+        <div class="card">
+            <h3><i class="fa-solid fa-volume-high" style="color:#6366f1"></i> Text-to-Speech</h3>
+            <p>Listen to written text using the voices available in your browser.</p>
+            <label class="field-label" for="ttsText">Enter Text</label>
+            <textarea class="field" id="ttsText" rows="4" placeholder="Type or paste text to speak..."></textarea>
+            <label class="field-label" for="ttsVoice">Voice / Accent</label>
+            <select class="field" id="ttsVoice"><option value="">Default browser voice</option></select>
+            <div class="grid-2">
+                <div>
+                    <label class="field-label" for="ttsPitch">Pitch</label>
+                    <div class="range-row"><input type="range" id="ttsPitch" min="0" max="2" step="0.1" value="1"><span class="range-value" id="ttsPitchValue">1.0</span></div>
+                </div>
+                <div>
+                    <label class="field-label" for="ttsRate">Speed</label>
+                    <div class="range-row"><input type="range" id="ttsRate" min="0.5" max="2" step="0.1" value="1"><span class="range-value" id="ttsRateValue">1.0x</span></div>
+                </div>
+            </div>
+            <div class="tool-actions">
+                <button class="primary-btn" onclick="playSpeech()"><i class="fa-solid fa-play"></i> Play</button>
+                <button class="secondary-btn" onclick="pauseSpeech()"><i class="fa-solid fa-pause"></i> Pause</button>
+                <button class="secondary-btn" onclick="stopSpeech()"><i class="fa-solid fa-stop"></i> Stop</button>
+            </div>
+            <div id="ttsStatus" aria-live="polite"></div>
+        </div>
+        <div class="card">
+            <h3><i class="fa-solid fa-microphone" style="color:#6366f1"></i> Speech-to-Text</h3>
+            <p>Use your microphone to convert speech into written text. Microphone access and browser support are required.</p>
+            <div class="tool-actions">
+                <button class="primary-btn" id="speechStartBtn" onclick="startSpeechRecognition()"><i class="fa-solid fa-microphone"></i> Start Mic</button>
+                <button class="secondary-btn" id="speechStopBtn" onclick="stopSpeechRecognition()" disabled><i class="fa-solid fa-stop"></i> Stop</button>
+                <button class="secondary-btn" onclick="copyText('sttResult')"><i class="fa-regular fa-copy"></i> Copy Text</button>
+            </div>
+            <label class="field-label" for="sttResult">Recognized Text</label>
+            <textarea class="field" id="sttResult" rows="6" placeholder="Your speech will appear here..." readonly></textarea>
+            <div id="sttStatus" aria-live="polite"></div>
+        </div>
+    </section>
+
+    <!-- 13. UNIT AND DATA SIZE CONVERTER -->
+    <section class="tool-panel" id="units">
+        <div class="card">
+            <h3><i class="fa-solid fa-hard-drive" style="color:#6366f1"></i> Unit & Data Size Converter</h3>
+            <p>Convert digital storage units and CSS sizing units instantly.</p>
+            <div class="mode-switch">
+                <button class="active" id="storageModeBtn" onclick="setUnitMode('storage')">Digital Storage</button>
+                <button id="cssModeBtn" onclick="setUnitMode('css')">CSS Units</button>
+            </div>
+            <div id="storageConverter">
+                <div class="converter-grid">
+                    <div><label class="field-label" for="storageValue">Value</label><input class="field" type="number" id="storageValue" min="0" value="1" oninput="convertStorage()"></div>
+                    <div class="converter-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+                    <div><label class="field-label" for="storageFrom">From</label><select class="field" id="storageFrom" onchange="convertStorage()"><option>Bytes</option><option>KB</option><option>MB</option><option>GB</option><option>TB</option></select></div>
+                </div>
+                <label class="field-label" for="storageTo">Convert To</label>
+                <select class="field" id="storageTo" onchange="convertStorage()"><option>KB</option><option>Bytes</option><option>MB</option><option>GB</option><option>TB</option></select>
+                <div class="result" id="storageResult" aria-live="polite">1 Bytes = 0.0009765625 KB</div>
+                <p class="small-note">Uses binary units: 1 KB = 1,024 Bytes, 1 MB = 1,024 KB, and so on.</p>
+            </div>
+            <div id="cssConverter" style="display:none">
+                <div class="grid-2">
+                    <div><label class="field-label" for="cssValue">Value</label><input class="field" type="number" id="cssValue" value="16" oninput="convertCSSUnits()"></div>
+                    <div><label class="field-label" for="baseFontSize">Base Font Size (px)</label><input class="field" type="number" id="baseFontSize" min="1" value="16" oninput="convertCSSUnits()"></div>
+                </div>
+                <div class="grid-2">
+                    <div><label class="field-label" for="cssFrom">From</label><select class="field" id="cssFrom" onchange="convertCSSUnits()"><option>PX</option><option>REM</option><option>EM</option><option>%</option></select></div>
+                    <div><label class="field-label" for="cssTo">To</label><select class="field" id="cssTo" onchange="convertCSSUnits()"><option>REM</option><option>PX</option><option>EM</option><option>%</option></select></div>
+                </div>
+                <div class="result" id="cssResult" aria-live="polite"></div>
+                <p class="small-note">For this converter, REM and EM are calculated against the entered base font size; percentage is relative to that same reference size.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 14. POMODORO TIMER AND TASK LIST -->
+    <section class="tool-panel" id="pomodoro">
+        <div class="card">
+            <h3><i class="fa-solid fa-stopwatch" style="color:#6366f1"></i> Pomodoro Focus Timer</h3>
+            <p>Work in focused sessions, then take a short or long break.</p>
+            <div class="timer-modes">
+                <button class="active" id="workModeBtn" onclick="setPomodoroMode('work')">25m Work</button>
+                <button id="shortModeBtn" onclick="setPomodoroMode('short')">5m Short Break</button>
+                <button id="longModeBtn" onclick="setPomodoroMode('long')">15m Long Break</button>
+            </div>
+            <div class="timer-display" id="timerDisplay">25:00</div>
+            <div class="tool-actions" style="justify-content:center">
+                <button class="primary-btn" id="timerStartBtn" onclick="startPomodoro()"><i class="fa-solid fa-play"></i> Start</button>
+                <button class="secondary-btn" onclick="pausePomodoro()"><i class="fa-solid fa-pause"></i> Pause</button>
+                <button class="secondary-btn" onclick="resetPomodoro()"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+            </div>
+            <div id="timerStatus" class="small-note" style="text-align:center">Ready when you are. Choose a mode and start focusing.</div>
+        </div>
+        <div class="card">
+            <h3><i class="fa-solid fa-list-check" style="color:#6366f1"></i> To-Do List</h3>
+            <p>Add tasks and track your progress. Tasks are saved in this browser.</p>
+            <div class="task-entry">
+                <input class="field" id="taskInput" type="text" maxlength="180" placeholder="Enter a task...">
+                <button class="primary-btn" onclick="addTask()"><i class="fa-solid fa-plus"></i> Add Task</button>
+            </div>
+            <div class="small-note" id="taskCount">0 tasks</div>
+            <ul class="task-list" id="taskList"></ul>
+        </div>
+    </section>
+
+    <!-- 15. TEXT ANALYZER -->
+    <section class="tool-panel" id="analyzer">
+        <div class="card">
+            <h3><i class="fa-solid fa-file-lines" style="color:#6366f1"></i> Word, Character & Reading Time Analyzer</h3>
+            <p>Analyze your text instantly as you type.</p>
+            <label class="field-label" for="analyzerInput">Enter or Paste Your Text</label>
+            <textarea class="field" id="analyzerInput" rows="9" placeholder="Start typing or paste your content here..." oninput="analyzeText()"></textarea>
+            <div class="stats-grid">
+                <div class="stat-box"><div class="stat-number" id="wordCount">0</div><div class="stat-label">Words</div></div>
+                <div class="stat-box"><div class="stat-number" id="charCount">0</div><div class="stat-label">Characters</div></div>
+                <div class="stat-box"><div class="stat-number" id="charNoSpaceCount">0</div><div class="stat-label">Without Spaces</div></div>
+                <div class="stat-box"><div class="stat-number" id="sentenceCount">0</div><div class="stat-label">Sentences</div></div>
+                <div class="stat-box"><div class="stat-number" id="paragraphCount">0</div><div class="stat-label">Paragraphs</div></div>
+                <div class="stat-box"><div class="stat-number" id="readingTime">0 sec</div><div class="stat-label">Reading Time</div></div>
+                <div class="stat-box"><div class="stat-number" id="speakingTime">0 sec</div><div class="stat-label">Speaking Time</div></div>
+            </div>
+            <div class="tool-actions">
+                <button class="secondary-btn" onclick="clearAnalyzer()"><i class="fa-solid fa-trash"></i> Clear</button>
+                <button class="secondary-btn" onclick="copyText('analyzerInput')"><i class="fa-regular fa-copy"></i> Copy Text</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 16. AGE AND DATE CALCULATOR -->
+    <section class="tool-panel" id="age">
+        <div class="card">
+            <h3><i class="fa-solid fa-cake-candles" style="color:#6366f1"></i> Exact Age Calculator</h3>
+            <p>Calculate your age in years, months and days, and see the countdown to your next birthday.</p>
+            <label class="field-label" for="birthDate">Date of Birth</label>
+            <input class="field" type="date" id="birthDate">
+            <button class="primary-btn" onclick="calculateAge()">Calculate Exact Age</button>
+            <div class="result" id="ageResult" aria-live="polite">Your exact age will appear here.</div>
+        </div>
+        <div class="card">
+            <h3><i class="fa-solid fa-calendar-days" style="color:#6366f1"></i> Date Difference Calculator</h3>
+            <p>Find the difference between any two dates.</p>
+            <div class="grid-2">
+                <div><label class="field-label" for="dateStart">Start Date</label><input class="field" type="date" id="dateStart"></div>
+                <div><label class="field-label" for="dateEnd">End Date</label><input class="field" type="date" id="dateEnd"></div>
+            </div>
+            <button class="primary-btn" onclick="calculateDateDifference()">Calculate Difference</button>
+            <div class="result" id="dateDifferenceResult" aria-live="polite">Your date difference will appear here.</div>
+        </div>
+    </section>
+
+    <!-- 17. MULTI-LANGUAGE TRANSLATOR -->
+    <section class="tool-panel" id="translator">
+        <div class="card">
+            <h3><i class="fa-solid fa-language" style="color:#6366f1"></i> Multi-Language Translator</h3>
+            <p>Translate text between 44 major languages. Choose Auto Detect to identify the input language automatically.</p>
+
+            <div class="translator-language-row">
+                <div>
+                    <label class="field-label" for="translatorSource">Source Language</label>
+                    <select class="field" id="translatorSource">
+                        <option value="auto" selected>Auto Detect</option>
+                    <option value="en">English</option>
+                    <option value="ur">Urdu</option>
+                    <option value="ar">Arabic</option>
+                    <option value="hi">Hindi</option>
+                    <option value="es">Spanish</option>
+                    <option value="fr">French</option>
+                    <option value="de">German</option>
+                    <option value="zh-CN">Chinese (Simplified)</option>
+                    <option value="zh-TW">Chinese (Traditional)</option>
+                    <option value="ja">Japanese</option>
+                    <option value="ko">Korean</option>
+                    <option value="tr">Turkish</option>
+                    <option value="ru">Russian</option>
+                    <option value="pt">Portuguese</option>
+                    <option value="it">Italian</option>
+                    <option value="nl">Dutch</option>
+                    <option value="bn">Bengali</option>
+                    <option value="pa">Punjabi</option>
+                    <option value="fa">Persian</option>
+                    <option value="id">Indonesian</option>
+                    <option value="ms">Malay</option>
+                    <option value="th">Thai</option>
+                    <option value="vi">Vietnamese</option>
+                    <option value="pl">Polish</option>
+                    <option value="uk">Ukrainian</option>
+                    <option value="el">Greek</option>
+                    <option value="sv">Swedish</option>
+                    <option value="no">Norwegian</option>
+                    <option value="fi">Finnish</option>
+                    <option value="cs">Czech</option>
+                    <option value="ro">Romanian</option>
+                    <option value="sw">Swahili</option>
+                    <option value="he">Hebrew</option>
+                    <option value="da">Danish</option>
+                    <option value="hu">Hungarian</option>
+                    <option value="sr">Serbian</option>
+                    <option value="hr">Croatian</option>
+                    <option value="tl">Filipino</option>
+                    <option value="ta">Tamil</option>
+                    <option value="te">Telugu</option>
+                    <option value="mr">Marathi</option>
+                    <option value="gu">Gujarati</option>
+                    <option value="af">Afrikaans</option>
+                    <option value="sq">Albanian</option>
+                    </select>
+                </div>
+                <button class="translator-swap" type="button" onclick="swapTranslatorLanguages()" title="Swap languages" aria-label="Swap languages">⇄</button>
+                <div>
+                    <label class="field-label" for="translatorTarget">Target Language</label>
+                    <select class="field" id="translatorTarget">
+                    <option value="en">English</option>
+                    <option value="ur">Urdu</option>
+                    <option value="ar">Arabic</option>
+                    <option value="hi">Hindi</option>
+                    <option value="es">Spanish</option>
+                    <option value="fr">French</option>
+                    <option value="de">German</option>
+                    <option value="zh-CN">Chinese (Simplified)</option>
+                    <option value="zh-TW">Chinese (Traditional)</option>
+                    <option value="ja">Japanese</option>
+                    <option value="ko">Korean</option>
+                    <option value="tr">Turkish</option>
+                    <option value="ru">Russian</option>
+                    <option value="pt">Portuguese</option>
+                    <option value="it">Italian</option>
+                    <option value="nl">Dutch</option>
+                    <option value="bn">Bengali</option>
+                    <option value="pa">Punjabi</option>
+                    <option value="fa">Persian</option>
+                    <option value="id">Indonesian</option>
+                    <option value="ms">Malay</option>
+                    <option value="th">Thai</option>
+                    <option value="vi">Vietnamese</option>
+                    <option value="pl">Polish</option>
+                    <option value="uk">Ukrainian</option>
+                    <option value="el">Greek</option>
+                    <option value="sv">Swedish</option>
+                    <option value="no">Norwegian</option>
+                    <option value="fi">Finnish</option>
+                    <option value="cs">Czech</option>
+                    <option value="ro">Romanian</option>
+                    <option value="sw">Swahili</option>
+                    <option value="he">Hebrew</option>
+                    <option value="da">Danish</option>
+                    <option value="hu">Hungarian</option>
+                    <option value="sr">Serbian</option>
+                    <option value="hr">Croatian</option>
+                    <option value="tl">Filipino</option>
+                    <option value="ta">Tamil</option>
+                    <option value="te">Telugu</option>
+                    <option value="mr">Marathi</option>
+                    <option value="gu">Gujarati</option>
+                    <option value="af">Afrikaans</option>
+                    <option value="sq">Albanian</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="translator-text-grid">
+                <div>
+                    <label class="field-label" for="translatorInput">Your Text</label>
+                    <textarea class="field" id="translatorInput" rows="9" maxlength="5000" placeholder="Type or paste the text you want to translate..."></textarea>
+                    <div class="small-note"><span id="translatorCharCount">0</span>/5000 characters</div>
+                </div>
+                <div>
+                    <label class="field-label" for="translatorOutput">Translated Output</label>
+                    <div class="field translator-output" id="translatorOutput" role="status" aria-live="polite">Your translation will appear here.</div>
+                </div>
+            </div>
+
+            <div class="translator-actions">
+                <button class="primary-btn" id="translatorButton" type="button" onclick="translateText()"><i class="fa-solid fa-language"></i> Translate</button>
+                <button class="secondary-btn" type="button" onclick="copyTranslatorOutput()"><i class="fa-regular fa-copy"></i> Copy Translation</button>
+                <button class="secondary-btn" type="button" onclick="clearTranslator()"><i class="fa-solid fa-eraser"></i> Clear</button>
+            </div>
+            <div class="translator-status" id="translatorStatus" aria-live="polite">Free translation endpoint. An internet connection is required; service limits may apply.</div>
+            <p class="small-note">Translation is provided through Google's free web translation endpoint from your browser. It requires an internet connection and may be subject to availability or usage limits.</p>
+        </div>
+    </section>
+
+    <footer class="footer">
+        Toolify Dashboard · Made with HTML, CSS & JavaScript
+    </footer>
+
+</main>
+
+<div class="toast" id="toast">Copied successfully!</div>
+
+
+<!-- ALL JAVASCRIPT IN ONE SCRIPT -->
+<script>
+
+// ==================================
+// NAVIGATION
+// ==================================
+
+const navItems = document.querySelectorAll(".nav-item[data-tool]");
+const panels = document.querySelectorAll(".tool-panel");
+
+const titles = {
+    password: "Password & Hash Generator",
+    qr: "QR Code Generator",
+    currency: "Currency Converter",
+    dns: "DNS & Domain Lookup",
+    base64: "Base64 Encoder & Decoder",
+    weather: "Live City Weather Checker",
+    crypto: "Live Crypto Market Tracker",
+    speech: "Text & Speech Converter",
+    units: "Unit & Data Size Converter",
+    pomodoro: "Pomodoro Focus Timer & Tasks",
+    analyzer: "Word, Character & Reading Time Analyzer",
+    age: "Age & Date Difference Calculator",
+    translator: "Multi-Language Translator"
+};
+
+function activateTool(tool) {
+    panels.forEach(panel => panel.classList.remove("active"));
+    navItems.forEach(item => item.classList.remove("active"));
+
+    document.getElementById(tool).classList.add("active");
+
+    const selected = document.querySelector('[data-tool="' + tool + '"]');
+    if (selected) selected.classList.add("active");
+
+    document.getElementById("currentTitle").textContent = titles[tool];
+    document.getElementById("sidebar").classList.remove("open");
+}
+
+navItems.forEach(item => {
+    item.addEventListener("click", function() {
+        activateTool(this.dataset.tool);
+    });
+});
+
+function toggleSidebar() {
+    document.getElementById("sidebar").classList.toggle("open");
+}
+
+
+// ==================================
+// DARK / LIGHT MODE
+// ==================================
+
+function toggleTheme() {
+    document.body.classList.toggle("dark");
+
+    const icon = document.getElementById("themeIcon");
+
+    if (document.body.classList.contains("dark")) {
+        icon.className = "fa-solid fa-sun";
+    } else {
+        icon.className = "fa-solid fa-moon";
+    }
+}
+
+
+// ==================================
+// TOAST MESSAGE
+// ==================================
+
+function showToast(message) {
+    const toast = document.getElementById("toast");
+
+    toast.textContent = message;
+    toast.classList.add("show");
+
+    setTimeout(() => {
+        toast.classList.remove("show");
+    }, 2500);
+}
+
+
+// ==================================
+// COPY TEXT
+// ==================================
+
+async function copyText(id) {
+    const element = document.getElementById(id);
+
+    if (!element.value) {
+        showToast("Nothing to copy!");
+        return;
+    }
+
+    try {
+        await navigator.clipboard.writeText(element.value);
+        showToast("Copied successfully!");
+    } catch (error) {
+        element.select();
+        document.execCommand("copy");
+        showToast("Copied successfully!");
+    }
+}
+
+
+// ==================================
+// PASSWORD GENERATOR
+// ==================================
+
+function randomIndex(max) {
+    const limit = Math.floor(4294967296 / max) * max;
+    const array = new Uint32Array(1);
+    let value;
+
+    do {
+        crypto.getRandomValues(array);
+        value = array[0];
+    } while (value >= limit);
+
+    return value % max;
+}
+
+function generatePassword() {
+    const length = Number(document.getElementById("passwordLength").value);
+
+    const useUppercase = document.getElementById("uppercase").checked;
+    const useNumbers = document.getElementById("numbers").checked;
+    const useSymbols = document.getElementById("symbols").checked;
+
+    if (!Number.isInteger(length) || length < 4 || length > 128) {
+        showToast("Choose a length between 4 and 128.");
+        return;
+    }
+
+    const lowercase = "abcdefghijklmnopqrstuvwxyz";
+    const uppercase = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    const numbers = "0123456789";
+    const symbols = "!@#$%^&*()_+-=[]{}?";
+
+    let characters = lowercase;
+    let required = [];
+
+    if (useUppercase) {
+        characters += uppercase;
+        required.push(uppercase);
+    }
+
+    if (useNumbers) {
+        characters += numbers;
+        required.push(numbers);
+    }
+
+    if (useSymbols) {
+        characters += symbols;
+        required.push(symbols);
+    }
+
+    if (required.length > length) {
+        showToast("Password length is too short for selected options.");
+        return;
+    }
+
+    let password = [];
+
+    required.forEach(group => {
+        password.push(group[randomIndex(group.length)]);
+    });
+
+    while (password.length < length) {
+        password.push(characters[randomIndex(characters.length)]);
+    }
+
+    for (let i = password.length - 1; i > 0; i--) {
+        const j = randomIndex(i + 1);
+        [password[i], password[j]] = [password[j], password[i]];
+    }
+
+    document.getElementById("passwordResult").value = password.join("");
+}
+
+
+// ==================================
+// SHA-256 HASH GENERATOR
+// ==================================
+
+async function generateHash() {
+    const input = document.getElementById("hashInput").value;
+
+    if (!input) {
+        showToast("Please enter some text.");
+        return;
+    }
+
+    if (!window.crypto || !crypto.subtle) {
+        showToast("SHA-256 requires HTTPS or localhost.");
+        return;
+    }
+
+    try {
+        const encoder = new TextEncoder();
+        const data = encoder.encode(input);
+
+        const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+
+        const hashHex = hashArray.map(byte =>
+            byte.toString(16).padStart(2, "0")
+        ).join("");
+
+        document.getElementById("hashResult").value = hashHex;
+
+    } catch (error) {
+        showToast("Could not generate hash.");
+    }
+}
+
+
+// ==================================
+// QR CODE GENERATOR
+// ==================================
+
+function generateQR() {
+    const text = document.getElementById("qrInput").value.trim();
+    const size = Number(document.getElementById("qrSize").value);
+    const color = document.getElementById("qrColor").value;
+
+    if (!text) {
+        showToast("Please enter text or a URL.");
+        return;
+    }
+
+    if (typeof QRCode === "undefined") {
+        showToast("QR library could not load. Check your internet.");
+        return;
+    }
+
+    const container = document.getElementById("qrcode");
+    container.innerHTML = "";
+
+    new QRCode(container, {
+        text: text,
+        width: size,
+        height: size,
+        colorDark: color,
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.H
+    });
+
+    document.getElementById("downloadQR").style.display = "inline-block";
+    showToast("QR Code generated!");
+}
+
+function downloadQR() {
+    const container = document.getElementById("qrcode");
+    const canvas = container.querySelector("canvas");
+    const img = container.querySelector("img");
+
+    let url;
+
+    if (canvas) {
+        url = canvas.toDataURL("image/png");
+    } else if (img) {
+        url = img.src;
+    } else {
+        showToast("Generate a QR code first.");
+        return;
+    }
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "toolify-qr-code.png";
+    link.click();
+}
+
+
+// ==================================
+// CURRENCY CONVERTER
+// ==================================
+
+async function convertCurrency() {
+    const amount = Number(document.getElementById("currencyAmount").value);
+    const from = document.getElementById("fromCurrency").value;
+    const to = document.getElementById("toCurrency").value;
+
+    const status = document.getElementById("currencyStatus");
+    const result = document.getElementById("currencyResult");
+
+    if (!Number.isFinite(amount) || amount < 0) {
+        showToast("Please enter a valid amount.");
+        return;
+    }
+
+    status.innerHTML = '<div class="loading">Fetching latest exchange rates...</div>';
+    result.innerHTML = "";
+
+    try {
+        const response = await fetch(
+            "https://open.er-api.com/v6/latest/" + from
+        );
+
+        if (!response.ok) throw new Error("Currency API request failed.");
+
+        const data = await response.json();
+
+        if (data.result !== "success" || !data.rates[to]) {
+            throw new Error("Exchange rate unavailable.");
+        }
+
+        const rate = data.rates[to];
+        const converted = amount * rate;
+
+        result.innerHTML = `
+            <div style="text-align:center;padding:15px;">
+                <p>${amount.toLocaleString()} ${from} equals</p>
+                <h2 style="font-size:28px;font-weight:800;color:#6366f1;margin:12px 0;">
+                    ${converted.toLocaleString(undefined, {maximumFractionDigits:4})} ${to}
+                </h2>
+                <p>Exchange Rate: 1 ${from} = ${rate} ${to}</p>
+                <p style="margin-top:10px;font-size:11px;">Last Updated: ${data.time_last_update_utc}</p>
+            </div>
+        `;
+
+        status.innerHTML = "";
+
+    } catch (error) {
+        status.innerHTML = '<div class="error">Unable to fetch exchange rates. Check your internet connection and try again.</div>';
+    }
+}
+
+
+// ==================================
+// IP LOOKUP
+// ==================================
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, function(char) {
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        }[char];
+    });
+}
+
+
+
+
+// ==================================
+// 6. DNS & DOMAIN LOOKUP
+// ==================================
+
+async function lookupDNS() {
+    const input = document.getElementById("dnsDomain").value.trim();
+
+    const status = document.getElementById("dnsStatus");
+    const result = document.getElementById("dnsResult");
+
+    if (!input) {
+        showToast("Please enter a domain name.");
+        return;
+    }
+
+    let domain = input
+        .replace(/^https?:\/\//i, "")
+        .split("/")[0]
+        .split("?")[0]
+        .split("#")[0]
+        .trim()
+        .toLowerCase();
+
+    if (!domain || domain.length > 253 || !/^[a-z0-9.-]+$/i.test(domain) ||
+        domain.startsWith(".") || domain.endsWith(".") ||
+        domain.includes("..")) {
+        showToast("Please enter a valid domain name.");
+        return;
+    }
+
+    status.innerHTML = '<div class="loading">Fetching DNS records from Google DNS...</div>';
+    result.innerHTML = "";
+
+    const recordTypes = [
+        {name: "A", code: 1},
+        {name: "AAAA", code: 28},
+        {name: "MX", code: 15},
+        {name: "NS", code: 2},
+        {name: "TXT", code: 16}
+    ];
+
+    try {
+        const requests = recordTypes.map(async type => {
+            const endpoint =
+                "https://dns.google/resolve?name=" +
+                encodeURIComponent(domain) +
+                "&type=" + type.code;
+
+            const response = await fetch(endpoint, {
+                headers: {"Accept": "application/dns-json"}
+            });
+
+            if (!response.ok) {
+                throw new Error("DNS API returned HTTP " + response.status);
+            }
+
+            const data = await response.json();
+
+            return {
+                type: type.name,
+                data: data
+            };
+        });
+
+        const responses = await Promise.all(requests);
+
+        let rows = "";
+        let totalRecords = 0;
+
+        responses.forEach(item => {
+            const answers = item.data.Answer || [];
+
+            answers.forEach(record => {
+                totalRecords++;
+
+                rows += `
+                    <tr>
+                        <td><strong>${escapeHTML(item.type)}</strong></td>
+                        <td>${escapeHTML(record.name || domain)}</td>
+                        <td>${escapeHTML(record.TTL ?? "")}</td>
+                        <td>${escapeHTML(record.data || "")}</td>
+                    </tr>
+                `;
+            });
+        });
+
+        if (totalRecords === 0) {
+            result.innerHTML = `
+                <p>No records were returned for this domain.</p>
+                <p class="small-note">The domain may not publish these record types, or the resolver may not have returned an answer.</p>
+            `;
+        } else {
+            result.innerHTML = `
+                <div style="margin-bottom:12px;">
+                    <span class="status-pill status-online">${totalRecords} RECORD(S) FOUND</span>
+                    <strong style="margin-left:8px;">${escapeHTML(domain)}</strong>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Domain</th>
+                                <th>TTL</th>
+                                <th>Record Value</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rows}</tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        status.innerHTML = '<div class="success">DNS lookup completed successfully.</div>';
+
+    } catch (error) {
+        status.innerHTML = '<div class="error">Could not complete DNS lookup. Check your connection and try again.</div>';
+        result.innerHTML = '<p class="small-note">' + escapeHTML(error.message) + '</p>';
+    }
+}
+
+
+// ==================================
+// 7. BASE64 ENCODER & DECODER
+// ==================================
+
+function switchBase64Tab(tab, button) {
+    document.querySelectorAll(".base64-tab").forEach(item => {
+        item.classList.remove("active");
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(item => {
+        item.classList.remove("active");
+    });
+
+    document.getElementById("base64-" + tab).classList.add("active");
+
+    button.classList.add("active");
+}
+
+
+// UTF-8 safe Base64 encoding
+function encodeBase64() {
+    const text = document.getElementById("base64Input").value;
+
+    if (!text) {
+        showToast("Please enter text to encode.");
+        return;
+    }
+
+    try {
+        const bytes = new TextEncoder().encode(text);
+
+        let binary = "";
+
+        bytes.forEach(byte => {
+            binary += String.fromCharCode(byte);
+        });
+
+        const encoded = btoa(binary);
+
+        document.getElementById("base64Result").value = encoded;
+
+        showToast("Text encoded successfully!");
+
+    } catch (error) {
+        showToast("Could not encode this text.");
+    }
+}
+
+
+// UTF-8 safe Base64 decoding
+function decodeBase64() {
+    const input = document.getElementById("base64Input").value.trim();
+
+    if (!input) {
+        showToast("Please enter Base64 text to decode.");
+        return;
+    }
+
+    try {
+        const binary = atob(input);
+
+        const bytes = Uint8Array.from(binary, char =>
+            char.charCodeAt(0)
+        );
+
+        const decoded = new TextDecoder("utf-8", {
+            fatal: true
+        }).decode(bytes);
+
+        document.getElementById("base64Result").value = decoded;
+
+        showToast("Base64 decoded successfully!");
+
+    } catch (error) {
+        document.getElementById("base64Result").value = "";
+        showToast("Invalid Base64 input or unsupported text.");
+    }
+}
+
+
+// ==================================
+// IMAGE TO BASE64
+// ==================================
+
+function convertImageBase64() {
+    const fileInput = document.getElementById("imageFile");
+
+    const result = document.getElementById("imageBase64Result");
+
+    const preview = document.getElementById("imagePreviewArea");
+
+    const file = fileInput.files[0];
+
+    result.value = "";
+    preview.innerHTML = "";
+
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+        showToast("Please select a valid image.");
+        fileInput.value = "";
+        return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function(event) {
+        const dataURL = event.target.result;
+
+        result.value = dataURL;
+
+        const image = document.createElement("img");
+
+        image.src = dataURL;
+        image.alt = "Uploaded image preview";
+        image.className = "file-preview";
+
+        preview.appendChild(image);
+
+        showToast("Image converted to Base64!");
+    };
+
+    reader.onerror = function() {
+        showToast("Could not read this image.");
+    };
+
+    reader.readAsDataURL(file);
+}
+
+// ==================================
+// 10. LIVE CITY WEATHER CHECKER
+// ==================================
+async function checkCityWeather() {
+    const city = document.getElementById("weatherCity").value.trim();
+    const status = document.getElementById("weatherStatus");
+    const result = document.getElementById("weatherResult");
+    if (!city) { status.innerHTML = '<div class="error">Enter a city name.</div>'; return; }
+    status.innerHTML = '<div class="loading"><i class="fa-solid fa-spinner fa-spin"></i> Finding city and current weather...</div>';
+    result.innerHTML = "";
+    try {
+        const geoResponse = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`);
+        if (!geoResponse.ok) throw new Error("Could not search for this city right now.");
+        const geo = await geoResponse.json();
+        if (!geo.results?.length) throw new Error("City not found. Try a nearby major city or check the spelling.");
+        const place = geo.results[0];
+        const weatherURL = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(place.latitude)}&longitude=${encodeURIComponent(place.longitude)}&current_weather=true&timezone=auto`;
+        const weatherResponse = await fetch(weatherURL);
+        if (!weatherResponse.ok) throw new Error("Weather service is temporarily unavailable.");
+        const data = await weatherResponse.json();
+        const w = data.current_weather;
+        if (!w) throw new Error("Current weather data is unavailable for this location.");
+        const daylight = w.is_day === 1 ? "Daytime" : "Nighttime";
+        result.innerHTML = `
+            <div style="text-align:center;padding:12px">
+                <h2 style="font-size:22px;font-weight:800">${escapeHTML(place.name)}${place.country ? `, ${escapeHTML(place.country)}` : ""}</h2>
+                <div style="font-size:42px;font-weight:800;color:#6366f1;margin:12px 0">${Number(w.temperature).toFixed(1)} °C</div>
+                <span class="status-pill status-neutral">${daylight}</span>
+            </div>
+            <div class="result-row"><span>Wind speed</span><strong>${Number(w.windspeed).toFixed(1)} km/h</strong></div>
+            <div class="result-row"><span>Wind direction</span><strong>${Number(w.winddirection).toFixed(0)}°</strong></div>
+            <div class="result-row"><span>Coordinates</span><strong>${Number(place.latitude).toFixed(3)}, ${Number(place.longitude).toFixed(3)}</strong></div>
+            <div class="result-row"><span>Local observation time</span><strong>${escapeHTML(w.time || "Not available")}</strong></div>`;
+        status.innerHTML = '<div class="success">Current weather loaded successfully.</div>';
+    } catch (error) {
+        status.innerHTML = `<div class="error">${escapeHTML(error.message || "Unable to load weather data.")}</div>`;
+        result.innerHTML = '<p>Check the city name and try again.</p>';
+    }
+}
+
+// ==================================
+// 11. LIVE CRYPTO MARKET TRACKER
+// ==================================
+async function loadCryptoPrices() {
+    const status = document.getElementById("cryptoStatus");
+    const result = document.getElementById("cryptoResult");
+    status.innerHTML = '<div class="loading"><i class="fa-solid fa-spinner fa-spin"></i> Fetching live crypto prices...</div>';
+    result.innerHTML = "";
+    try {
+        const url = "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana,binancecoin&vs_currencies=usd,pkr&include_24hr_change=true";
+        const response = await fetch(url, {headers:{"accept":"application/json"}});
+        if (response.status === 429) throw new Error("CoinGecko rate limit reached. Wait a little before refreshing.");
+        if (!response.ok) throw new Error("Crypto price service is temporarily unavailable.");
+        const data = await response.json();
+        const coins = [
+            {id:"bitcoin",name:"Bitcoin",symbol:"BTC"},
+            {id:"ethereum",name:"Ethereum",symbol:"ETH"},
+            {id:"solana",name:"Solana",symbol:"SOL"},
+            {id:"binancecoin",name:"Binancecoin",symbol:"BNB"}
+        ];
+        const rows = coins.map(coin => {
+            const item = data[coin.id];
+            if (!item || item.usd == null || item.pkr == null) throw new Error(`Price data missing for ${coin.name}.`);
+            const change = Number(item.usd_24h_change || 0);
+            const positive = change >= 0;
+            const badgeStyle = positive ? "background:#dcfce7;color:#166534" : "background:#fee2e2;color:#991b1b";
+            const badgeClass = positive ? "status-online" : "status-down";
+            return `<tr>
+                <td><strong>${coin.name}</strong><div class="small-note">${coin.symbol}</div></td>
+                <td>$${Number(item.usd).toLocaleString(undefined,{maximumFractionDigits:8})}</td>
+                <td>₨ ${Number(item.pkr).toLocaleString(undefined,{maximumFractionDigits:2})}</td>
+                <td><span class="status-pill ${badgeClass}" style="${badgeStyle}">${positive ? "+" : ""}${change.toFixed(2)}%</span></td>
+            </tr>`;
+        }).join("");
+        result.innerHTML = `<div class="table-wrap"><table style="min-width:560px"><thead><tr><th>Asset</th><th>Price (USD)</th><th>Price (PKR)</th><th>24h Change</th></tr></thead><tbody>${rows}</tbody></table></div><p class="small-note">Last refreshed: ${new Date().toLocaleString()}</p>`;
+        status.innerHTML = '<div class="success">Market prices updated successfully.</div>';
+    } catch (error) {
+        status.innerHTML = `<div class="error">${escapeHTML(error.message || "Unable to load cryptocurrency prices.")}</div>`;
+        result.innerHTML = '<p>Try refreshing again later. Public APIs may temporarily limit requests.</p>';
+    }
+}
+
+// ==================================
+
+// ==================================
+// 12. TEXT-TO-SPEECH AND SPEECH-TO-TEXT
+// ==================================
+let availableSpeechVoices = [];
+let activeRecognition = null;
+
+function loadTTSVoices() {
+    const voiceSelect = document.getElementById("ttsVoice");
+    if (!voiceSelect || !("speechSynthesis" in window)) return;
+    availableSpeechVoices = window.speechSynthesis.getVoices();
+    const previous = voiceSelect.value;
+    voiceSelect.innerHTML = '<option value="">Default browser voice</option>';
+    availableSpeechVoices.forEach((voice, index) => {
+        const option = document.createElement("option");
+        option.value = String(index);
+        option.textContent = `${voice.name} (${voice.lang})${voice.default ? " — Default" : ""}`;
+        voiceSelect.appendChild(option);
+    });
+    if (previous && Number(previous) < availableSpeechVoices.length) voiceSelect.value = previous;
+}
+if ("speechSynthesis" in window) {
+    loadTTSVoices();
+    window.speechSynthesis.onvoiceschanged = loadTTSVoices;
+}
+document.getElementById("ttsPitch")?.addEventListener("input", function() {
+    document.getElementById("ttsPitchValue").textContent = Number(this.value).toFixed(1);
+});
+document.getElementById("ttsRate")?.addEventListener("input", function() {
+    document.getElementById("ttsRateValue").textContent = Number(this.value).toFixed(1) + "x";
+});
+function playSpeech() {
+    const text = document.getElementById("ttsText").value.trim();
+    const status = document.getElementById("ttsStatus");
+    if (!("speechSynthesis" in window)) {
+        status.innerHTML = '<div class="error">Text-to-Speech is not supported in this browser.</div>';
+        return;
+    }
+    if (!text) {
+        status.innerHTML = '<div class="error">Enter some text to play.</div>';
+        return;
+    }
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    const selectedVoice = document.getElementById("ttsVoice").value;
+    if (selectedVoice !== "" && availableSpeechVoices[Number(selectedVoice)]) {
+        utterance.voice = availableSpeechVoices[Number(selectedVoice)];
+        utterance.lang = utterance.voice.lang;
+    }
+    utterance.pitch = Number(document.getElementById("ttsPitch").value);
+    utterance.rate = Number(document.getElementById("ttsRate").value);
+    utterance.onstart = () => status.innerHTML = '<div class="success">Speaking...</div>';
+    utterance.onend = () => status.innerHTML = '<div class="success">Speech finished.</div>';
+    utterance.onerror = event => status.innerHTML = '<div class="error">Speech error: ' + escapeHTML(event.error || "Unable to speak.") + '</div>';
+    window.speechSynthesis.speak(utterance);
+}
+function pauseSpeech() {
+    if ("speechSynthesis" in window && window.speechSynthesis.speaking) {
+        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+        else window.speechSynthesis.pause();
+    }
+}
+function stopSpeech() {
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    const status = document.getElementById("ttsStatus");
+    if (status) status.innerHTML = '<div class="small-note">Speech stopped.</div>';
+}
+function startSpeechRecognition() {
+    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const status = document.getElementById("sttStatus");
+    if (!Recognition) {
+        status.innerHTML = '<div class="error">Speech-to-Text is not supported in this browser. Try a browser with SpeechRecognition support.</div>';
+        return;
+    }
+    if (activeRecognition) activeRecognition.stop();
+    const recognition = new Recognition();
+    activeRecognition = recognition;
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.lang = (availableSpeechVoices.find(v => v.default)?.lang) || navigator.language || "en-US";
+    const output = document.getElementById("sttResult");
+    let finalText = output.value;
+    recognition.onstart = () => {
+        document.getElementById("speechStartBtn").disabled = true;
+        document.getElementById("speechStopBtn").disabled = false;
+        status.innerHTML = '<div class="success">Listening... Speak into your microphone.</div>';
+    };
+    recognition.onresult = event => {
+        let interim = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+            const transcript = event.results[i][0].transcript;
+            if (event.results[i].isFinal) finalText += transcript + " ";
+            else interim += transcript;
+        }
+        output.value = finalText + interim;
+    };
+    recognition.onerror = event => {
+        status.innerHTML = '<div class="error">Microphone / recognition error: ' + escapeHTML(event.error) + '</div>';
+    };
+    recognition.onend = () => {
+        document.getElementById("speechStartBtn").disabled = false;
+        document.getElementById("speechStopBtn").disabled = true;
+        activeRecognition = null;
+        if (!status.querySelector(".error")) status.innerHTML = '<div class="small-note">Microphone stopped.</div>';
+    };
+    try { recognition.start(); }
+    catch (error) { status.innerHTML = '<div class="error">Could not start microphone. Please try again.</div>'; }
+}
+function stopSpeechRecognition() {
+    if (activeRecognition) activeRecognition.stop();
+}
+
+// ==================================
+// 13. UNIT AND DATA SIZE CONVERTER
+// ==================================
+function setUnitMode(mode) {
+    const storage = mode === "storage";
+    document.getElementById("storageConverter").style.display = storage ? "block" : "none";
+    document.getElementById("cssConverter").style.display = storage ? "none" : "block";
+    document.getElementById("storageModeBtn").classList.toggle("active", storage);
+    document.getElementById("cssModeBtn").classList.toggle("active", !storage);
+    if (storage) convertStorage(); else convertCSSUnits();
+}
+function convertStorage() {
+    const value = Number(document.getElementById("storageValue").value);
+    const from = document.getElementById("storageFrom").value;
+    const to = document.getElementById("storageTo").value;
+    const units = ["Bytes", "KB", "MB", "GB", "TB"];
+    const result = document.getElementById("storageResult");
+    if (!Number.isFinite(value) || value < 0) { result.textContent = "Enter a valid non-negative value."; return; }
+    const bytes = value * Math.pow(1024, units.indexOf(from));
+    const converted = bytes / Math.pow(1024, units.indexOf(to));
+    result.textContent = `${value.toLocaleString()} ${from} = ${Number(converted.toPrecision(12)).toLocaleString(undefined, {maximumFractionDigits: 10})} ${to}`;
+}
+function convertCSSUnits() {
+    const value = Number(document.getElementById("cssValue").value);
+    const base = Number(document.getElementById("baseFontSize").value);
+    const from = document.getElementById("cssFrom").value;
+    const to = document.getElementById("cssTo").value;
+    const result = document.getElementById("cssResult");
+    if (!Number.isFinite(value) || !Number.isFinite(base) || base <= 0) { result.textContent = "Enter a valid value and base font size greater than zero."; return; }
+    const toPx = (v, unit) => unit === "PX" ? v : unit === "%" ? v * base / 100 : v * base;
+    const px = toPx(value, from);
+    const converted = to === "PX" ? px : to === "%" ? px / base * 100 : px / base;
+    result.textContent = `${value} ${from} = ${Number(converted.toFixed(6))} ${to}`;
+}
+
+// ==================================
+// 14. POMODORO TIMER AND TASK LIST
+// ==================================
+const pomodoroDurations = {work: 25 * 60, short: 5 * 60, long: 15 * 60};
+let pomodoroMode = "work";
+let pomodoroRemaining = pomodoroDurations.work;
+let pomodoroInterval = null;
+function renderPomodoro() {
+    const minutes = Math.floor(pomodoroRemaining / 60);
+    const seconds = pomodoroRemaining % 60;
+    document.getElementById("timerDisplay").textContent = `${String(minutes).padStart(2,"0")}:${String(seconds).padStart(2,"0")}`;
+}
+function setPomodoroMode(mode) {
+    pausePomodoro();
+    pomodoroMode = mode;
+    pomodoroRemaining = pomodoroDurations[mode];
+    ["work","short","long"].forEach(key => {
+        const id = key === "work" ? "workModeBtn" : key === "short" ? "shortModeBtn" : "longModeBtn";
+        document.getElementById(id).classList.toggle("active", key === mode);
+    });
+    document.getElementById("timerStatus").textContent = "Mode selected. Press Start when ready.";
+    renderPomodoro();
+}
+function playTimerAlert() {
+    try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        const context = new AudioContextClass();
+        const oscillator = context.createOscillator();
+        const gain = context.createGain();
+        oscillator.type = "sine";
+        oscillator.frequency.value = 880;
+        gain.gain.value = 0.12;
+        oscillator.connect(gain);
+        gain.connect(context.destination);
+        oscillator.start();
+        oscillator.stop(context.currentTime + 0.7);
+        oscillator.onended = () => context.close();
+    } catch (error) { /* Audio may be unavailable or blocked by browser policy. */ }
+}
+function startPomodoro() {
+    if (pomodoroInterval) return;
+    document.getElementById("timerStatus").textContent = "Timer running. Stay focused!";
+    pomodoroInterval = setInterval(() => {
+        if (pomodoroRemaining > 0) {
+            pomodoroRemaining--;
+            renderPomodoro();
+        }
+        if (pomodoroRemaining <= 0) {
+            pausePomodoro();
+            document.getElementById("timerStatus").textContent = "Session complete! Time is up.";
+            playTimerAlert();
+            showToast("Pomodoro session complete!");
+        }
+    }, 1000);
+}
+function pausePomodoro() {
+    if (pomodoroInterval) clearInterval(pomodoroInterval);
+    pomodoroInterval = null;
+    const status = document.getElementById("timerStatus");
+    if (status && pomodoroRemaining > 0) status.textContent = "Timer paused.";
+}
+function resetPomodoro() {
+    pausePomodoro();
+    pomodoroRemaining = pomodoroDurations[pomodoroMode];
+    renderPomodoro();
+    document.getElementById("timerStatus").textContent = "Timer reset.";
+}
+function getSavedTasks() {
+    try {
+        const tasks = JSON.parse(localStorage.getItem("toolifyTasks") || "[]");
+        return Array.isArray(tasks) ? tasks.filter(t => t && typeof t.text === "string") : [];
+    } catch (error) { return []; }
+}
+function saveTasks(tasks) {
+    try { localStorage.setItem("toolifyTasks", JSON.stringify(tasks)); }
+    catch (error) { showToast("Could not save tasks in this browser."); }
+}
+function renderTasks() {
+    const tasks = getSavedTasks();
+    const list = document.getElementById("taskList");
+    list.innerHTML = "";
+    tasks.forEach((task, index) => {
+        const li = document.createElement("li");
+        li.className = "task-item" + (task.done ? " done" : "");
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = !!task.done;
+        checkbox.setAttribute("aria-label", "Mark task complete");
+        checkbox.addEventListener("change", () => {
+            const updated = getSavedTasks();
+            updated[index].done = checkbox.checked;
+            saveTasks(updated);
+            renderTasks();
+        });
+        const span = document.createElement("span");
+        span.textContent = task.text;
+        const remove = document.createElement("button");
+        remove.className = "task-delete";
+        remove.innerHTML = '<i class="fa-solid fa-trash"></i>';
+        remove.setAttribute("aria-label", "Delete task");
+        remove.addEventListener("click", () => {
+            const updated = getSavedTasks();
+            updated.splice(index, 1);
+            saveTasks(updated);
+            renderTasks();
+        });
+        li.append(checkbox, span, remove);
+        list.appendChild(li);
+    });
+    const completed = tasks.filter(t => t.done).length;
+    document.getElementById("taskCount").textContent = `${tasks.length} task(s) · ${completed} completed`;
+}
+function addTask() {
+    const input = document.getElementById("taskInput");
+    const text = input.value.trim();
+    if (!text) { showToast("Enter a task first."); return; }
+    const tasks = getSavedTasks();
+    tasks.push({text, done:false});
+    saveTasks(tasks);
+    input.value = "";
+    renderTasks();
+}
+document.getElementById("taskInput")?.addEventListener("keydown", event => {
+    if (event.key === "Enter") addTask();
+});
+
+// ==================================
+// 15. WORD, CHARACTER AND READING TIME ANALYZER
+// ==================================
+function formatDuration(seconds) {
+    if (seconds <= 0) return "0 sec";
+    if (seconds < 60) return `${seconds} sec`;
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return secs ? `${mins}m ${secs}s` : `${mins} min`;
+}
+function analyzeText() {
+    const text = document.getElementById("analyzerInput").value;
+    const trimmed = text.trim();
+    const words = trimmed ? (trimmed.match(/\S+/g) || []).length : 0;
+    const characters = text.length;
+    const noSpaces = text.replace(/\s/g, "").length;
+    const sentences = trimmed ? (trimmed.match(/[.!?]+(?=\s|$)|[^.!?]+$/g) || []).filter(s => s.trim()).length : 0;
+    const paragraphs = trimmed ? trimmed.split(/\n\s*\n/).filter(p => p.trim()).length : 0;
+    document.getElementById("wordCount").textContent = words.toLocaleString();
+    document.getElementById("charCount").textContent = characters.toLocaleString();
+    document.getElementById("charNoSpaceCount").textContent = noSpaces.toLocaleString();
+    document.getElementById("sentenceCount").textContent = sentences.toLocaleString();
+    document.getElementById("paragraphCount").textContent = paragraphs.toLocaleString();
+    document.getElementById("readingTime").textContent = formatDuration(words ? Math.ceil(words / 200 * 60) : 0);
+    document.getElementById("speakingTime").textContent = formatDuration(words ? Math.ceil(words / 130 * 60) : 0);
+}
+function clearAnalyzer() {
+    document.getElementById("analyzerInput").value = "";
+    analyzeText();
+}
+
+// ==================================
+// 16. AGE AND DATE DIFFERENCE CALCULATOR
+// ==================================
+function parseLocalDate(value) {
+    if (!value) return null;
+    const parts = value.split("-").map(Number);
+    if (parts.length !== 3 || parts.some(n => !Number.isInteger(n))) return null;
+    const date = new Date(parts[0], parts[1] - 1, parts[2]);
+    if (date.getFullYear() !== parts[0] || date.getMonth() !== parts[1] - 1 || date.getDate() !== parts[2]) return null;
+    date.setHours(0,0,0,0);
+    return date;
+}
+function calculateAge() {
+    const dob = parseLocalDate(document.getElementById("birthDate").value);
+    const result = document.getElementById("ageResult");
+    const today = new Date();
+    today.setHours(0,0,0,0);
+    if (!dob) { result.textContent = "Please select a valid date of birth."; return; }
+    if (dob > today) { result.textContent = "Date of birth cannot be in the future."; return; }
+    let years = today.getFullYear() - dob.getFullYear();
+    let months = today.getMonth() - dob.getMonth();
+    let days = today.getDate() - dob.getDate();
+    if (days < 0) {
+        months--;
+        const daysInPreviousMonth = new Date(today.getFullYear(), today.getMonth(), 0).getDate();
+        days += daysInPreviousMonth;
+    }
+    if (months < 0) { years--; months += 12; }
+    const nextBirthday = new Date(today.getFullYear(), dob.getMonth(), dob.getDate());
+    if (nextBirthday <= today) nextBirthday.setFullYear(today.getFullYear() + 1);
+    const daysUntil = Math.round((nextBirthday - today) / 86400000);
+    result.innerHTML = `<div class="date-result-grid">
+        <div class="stat-box"><div class="stat-number">${years}</div><div class="stat-label">Years</div></div>
+        <div class="stat-box"><div class="stat-number">${months}</div><div class="stat-label">Months</div></div>
+        <div class="stat-box"><div class="stat-number">${days}</div><div class="stat-label">Days</div></div>
+        <div class="stat-box"><div class="stat-number">${daysUntil}</div><div class="stat-label">Days to Birthday</div></div>
+    </div><p class="small-note">Your next birthday is ${nextBirthday.toLocaleDateString()}.</p>`;
+}
+function calculateDateDifference() {
+    const start = parseLocalDate(document.getElementById("dateStart").value);
+    const end = parseLocalDate(document.getElementById("dateEnd").value);
+    const result = document.getElementById("dateDifferenceResult");
+    if (!start || !end) { result.textContent = "Please select both valid dates."; return; }
+    let earlier = start <= end ? start : end;
+    let later = start <= end ? end : start;
+    const totalDays = Math.round((later - earlier) / 86400000);
+    let years = later.getFullYear() - earlier.getFullYear();
+    let months = later.getMonth() - earlier.getMonth();
+    let days = later.getDate() - earlier.getDate();
+    if (days < 0) {
+        months--;
+        const previousMonthDays = new Date(later.getFullYear(), later.getMonth(), 0).getDate();
+        days += previousMonthDays;
+    }
+    if (months < 0) { years--; months += 12; }
+    result.innerHTML = `<div class="date-result-grid">
+        <div class="stat-box"><div class="stat-number">${years}</div><div class="stat-label">Years</div></div>
+        <div class="stat-box"><div class="stat-number">${months}</div><div class="stat-label">Months</div></div>
+        <div class="stat-box"><div class="stat-number">${days}</div><div class="stat-label">Days</div></div>
+        <div class="stat-box"><div class="stat-number">${totalDays.toLocaleString()}</div><div class="stat-label">Total Days</div></div>
+    </div><p class="small-note">${earlier.toLocaleDateString()} to ${later.toLocaleDateString()}.</p>`;
+}
+
+// Initialize the new tools.
+renderPomodoro();
+renderTasks();
+analyzeText();
+convertStorage();
+convertCSSUnits();
+
+// ==================================
+// MULTI-LANGUAGE TRANSLATOR
+// ==================================
+
+let translatorLastDetectedLanguage = "";
+
+const translatorInput = document.getElementById("translatorInput");
+if (translatorInput) {
+    translatorInput.addEventListener("input", function () {
+        document.getElementById("translatorCharCount").textContent = this.value.length;
+    });
+}
+
+async function translateText() {
+    const source = document.getElementById("translatorSource").value;
+    const target = document.getElementById("translatorTarget").value;
+    const input = document.getElementById("translatorInput").value.trim();
+    const output = document.getElementById("translatorOutput");
+    const status = document.getElementById("translatorStatus");
+    const button = document.getElementById("translatorButton");
+
+    if (!input) {
+        status.textContent = "Please enter some text to translate.";
+        status.className = "translator-status error";
+        return;
+    }
+    if (input.length > 5000) {
+        status.textContent = "Please keep the text under 5,000 characters.";
+        status.className = "translator-status error";
+        return;
+    }
+    if (source !== "auto" && source === target) {
+        status.textContent = "Please choose two different languages.";
+        status.className = "translator-status error";
+        return;
+    }
+
+    button.disabled = true;
+    button.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Translating...';
+    output.textContent = "Translating your text...";
+    status.textContent = "Connecting to the translation service...";
+    status.className = "translator-status";
+
+    try {
+        const params = new URLSearchParams({
+            client: "gtx",
+            sl: source,
+            tl: target,
+            dt: "t",
+            q: input
+        });
+        const response = await fetch("https://translate.googleapis.com/translate_a/single?" + params.toString());
+        if (!response.ok) throw new Error("Translation service returned an error (" + response.status + ").");
+
+        const data = await response.json();
+        const translated = Array.isArray(data[0])
+            ? data[0].map(part => part && part[0] ? part[0] : "").join("")
+            : "";
+        if (!translated) throw new Error("The service did not return a translation. Please try again.");
+
+        output.textContent = translated;
+        const detected = typeof data[2] === "string" ? data[2] : "";
+        if (source === "auto" && detected) {
+            translatorLastDetectedLanguage = detected;
+            status.textContent = "Translation complete. Detected source language: " + detected.toUpperCase() + ".";
+        } else {
+            status.textContent = "Translation complete.";
+        }
+        status.className = "translator-status success";
+    } catch (error) {
+        output.textContent = "Translation could not be completed.";
+        status.textContent = error.message || "Unable to reach the translation service. Check your internet connection and try again.";
+        status.className = "translator-status error";
+    } finally {
+        button.disabled = false;
+        button.innerHTML = '<i class="fa-solid fa-language"></i> Translate';
+    }
+}
+
+function swapTranslatorLanguages() {
+    const sourceSelect = document.getElementById("translatorSource");
+    const targetSelect = document.getElementById("translatorTarget");
+    const input = document.getElementById("translatorInput");
+    const output = document.getElementById("translatorOutput");
+    const oldSource = sourceSelect.value;
+    const oldTarget = targetSelect.value;
+    const oldInput = input.value;
+    const oldOutput = output.textContent;
+
+    const concreteSource = oldSource === "auto" ? (translatorLastDetectedLanguage || "en") : oldSource;
+    sourceSelect.value = oldTarget;
+    targetSelect.value = concreteSource;
+    input.value = oldOutput === "Your translation will appear here." || oldOutput === "Translating your text..." || oldOutput === "Translation could not be completed." ? "" : oldOutput;
+    output.textContent = oldInput || "Your translation will appear here.";
+    document.getElementById("translatorCharCount").textContent = input.value.length;
+    document.getElementById("translatorStatus").textContent = "Languages swapped. Select Auto Detect again if you want automatic source detection.";
+    document.getElementById("translatorStatus").className = "translator-status";
+}
+
+async function copyTranslatorOutput() {
+    const text = document.getElementById("translatorOutput").textContent;
+    if (!text || text === "Your translation will appear here." || text === "Translating your text..." || text === "Translation could not be completed.") {
+        showToast("There is no translation to copy.");
+        return;
+    }
+    try {
+        await navigator.clipboard.writeText(text);
+        showToast("Translation copied!");
+    } catch (error) {
+        const temporary = document.createElement("textarea");
+        temporary.value = text;
+        document.body.appendChild(temporary);
+        temporary.select();
+        document.execCommand("copy");
+        temporary.remove();
+        showToast("Translation copied!");
+    }
+}
+
+function clearTranslator() {
+    document.getElementById("translatorInput").value = "";
+    document.getElementById("translatorOutput").textContent = "Your translation will appear here.";
+    document.getElementById("translatorCharCount").textContent = "0";
+    document.getElementById("translatorStatus").textContent = "Ready to translate.";
+    document.getElementById("translatorStatus").className = "translator-status";
+}
+
+// ABOUT SECTION
+// ==================================
+
+function showAbout() {
+    alert(
+        "Welcome to Toolify!\n\n" +
+        "Toolify is an all-in-one utility dashboard.\n\n" +
+        "Available Tools (13):\n" +
+        "1. Password & SHA-256 Generator\n" +
+        "2. QR Code Generator\n" +
+        "3. Currency Converter\n" +
+        "4. DNS & Domain Lookup\n" +
+        "5. Base64 Encoder & Decoder\n" +
+        "6. Live City Weather Checker\n" +
+        "7. Live Crypto Market Tracker\n" +
+        "8. Text-to-Speech & Speech-to-Text\n" +
+        "9. Unit & Data Converter\n" +
+        "10. Pomodoro & Tasks\n" +
+        "11. Text Analyzer\n" +
+        "12. Age & Date Calculator\n" +
+        "13. Multi-Language Translator - Translate text between 44 major languages with automatic source detection.\n\n" +
+        "Built using HTML, CSS and JavaScript."
+    );
+}
+
+
+// ==================================
+// INITIALIZE APP
+// ==================================
+
+generatePassword();
+
+</script>
+
+</body>
+</html>
